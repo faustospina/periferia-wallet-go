@@ -1,0 +1,26 @@
+# Auditoría y material de la prueba
+REVISION_CODIGO_FUENTE.md
+prueba-tecnica-golang-periferia-it-group-1-hora.pdf
+
+# Archivos temporales y del sistema
+.DS_Store
+tmp/
+temp/
+*.tmp
+*.log
+
+# Binarios y resultados de pruebas
+bin/
+*.exe
+*.test
+coverage.out
+*.coverprofile
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.code-workspace
+*.postman_test_run.json

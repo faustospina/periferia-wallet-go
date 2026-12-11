@@ -1,0 +1,2093 @@
+{
+  "info": {
+    "_postman_id": "62ce98fe-8e10-4a3e-8cda-0955f7133c10",
+    "name": "Periferia Wallet — Pruebas funcionales",
+    "description": "Colección automatizada para el microservicio de billetera digital. Todas las cuentas e identificadores se crean dinámicamente en cada ejecución.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 — Creación de cuentas",
+      "description": "Pruebas obligatorias de creación y validaciones de entrada.",
+      "item": [
+        {
+          "name": "01.01 Crear cuenta principal A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Crea una cuenta independiente y guarda el identificador dinámico para los escenarios posteriores.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Ana\",\"initial_balance\":10000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"La cuenta contiene id, owner y balance\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.owner).to.eql(\"Ana\"); pm.expect(responseBody.balance).to.eql(10000); });",
+                  "pm.collectionVariables.set(\"accountA\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.02 Crear cuenta principal B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Crea una cuenta independiente y guarda el identificador dinámico para los escenarios posteriores.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Luis\",\"initial_balance\":5000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"La cuenta contiene id, owner y balance\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.owner).to.eql(\"Luis\"); pm.expect(responseBody.balance).to.eql(5000); });",
+                  "pm.collectionVariables.set(\"accountB\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.03 Crear cuenta con saldo cero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Crea una cuenta independiente y guarda el identificador dinámico para los escenarios posteriores.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Cero\",\"initial_balance\":0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"La cuenta contiene id, owner y balance\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.owner).to.eql(\"Cero\"); pm.expect(responseBody.balance).to.eql(0); });",
+                  "pm.collectionVariables.set(\"accountZero\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.04 Verificar identificadores únicos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Comprueba que las cuentas creadas en esta ejecución no comparten identificador."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Identificadores de las tres cuentas son únicos\", function () { const ids = [pm.collectionVariables.get(\"accountA\"), pm.collectionVariables.get(\"accountB\"), pm.collectionVariables.get(\"accountZero\")]; pm.expect(new Set(ids).size).to.eql(3); pm.expect(responseBody.id).to.eql(ids[0]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.05 Rechazar propietario vacío",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Valida la regla de dominio que prohíbe propietarios vacíos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"\",\"initial_balance\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.06 Rechazar propietario con espacios",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Valida que un propietario compuesto solo por espacios es inválido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"   \",\"initial_balance\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.07 Rechazar saldo inicial negativo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Valida que el saldo inicial no puede ser negativo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Ana\",\"initial_balance\":-1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.08 Rechazar JSON mal formado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Valida el manejo sintáctico de JSON inválido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Ana\",\"initial_balance\":10",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.09 Rechazar tipos incorrectos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Valida que el DTO rechaza tipos incompatibles.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":123,\"initial_balance\":\"10\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 — Consulta de cuentas",
+      "description": "Consulta cuentas creadas dinámicamente y valida estructura, tipos y errores.",
+      "item": [
+        {
+          "name": "02.01 Consultar cuenta existente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"accountA\")); pm.expect(responseBody.owner).to.eql(\"Ana\"); pm.expect(responseBody.balance).to.eql(10000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.02 Consultar cuenta con saldo cero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountZero}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"accountZero\")); pm.expect(responseBody.owner).to.eql(\"Cero\"); pm.expect(responseBody.balance).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.03 Consultar cuenta inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/missing-{{$guid}}",
+            "description": "Valida la traducción de cuenta inexistente a 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — Transferencias exitosas",
+      "description": "Transferencias válidas, saldos esperados, fechas, unicidad y conservación del dinero.",
+      "item": [
+        {
+          "name": "03.01 Transferir 2500 de A a B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia usando identificadores creados durante esta misma ejecución.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountA}}\",\"to_account_id\":\"{{accountB}}\",\"amount\":2500}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Transferencia contiene todos los campos del contrato\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"from_account_id\", \"to_account_id\", \"amount\", \"created_at\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.amount).to.eql(2500); });",
+                  "pm.test(\"Origen y destino corresponden a las variables capturadas\", function () { pm.expect(responseBody.from_account_id).to.eql(pm.collectionVariables.get(\"accountA\")); pm.expect(responseBody.to_account_id).to.eql(pm.collectionVariables.get(\"accountB\")); });",
+                  "pm.test(\"created_at usa formato UTC RFC3339 por segundos\", function () { pm.expect(responseBody.created_at).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/); });",
+                  "pm.collectionVariables.set(\"transfer1\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.02 Verificar saldo de A tras primera transferencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"accountA\")); pm.expect(responseBody.owner).to.eql(\"Ana\"); pm.expect(responseBody.balance).to.eql(7500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.03 Verificar saldo de B tras primera transferencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountB}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"accountB\")); pm.expect(responseBody.owner).to.eql(\"Luis\"); pm.expect(responseBody.balance).to.eql(7500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.04 Transferir saldo exacto disponible",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia usando identificadores creados durante esta misma ejecución.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountA}}\",\"to_account_id\":\"{{accountB}}\",\"amount\":7500}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Transferencia contiene todos los campos del contrato\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"from_account_id\", \"to_account_id\", \"amount\", \"created_at\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.amount).to.eql(7500); });",
+                  "pm.test(\"Origen y destino corresponden a las variables capturadas\", function () { pm.expect(responseBody.from_account_id).to.eql(pm.collectionVariables.get(\"accountA\")); pm.expect(responseBody.to_account_id).to.eql(pm.collectionVariables.get(\"accountB\")); });",
+                  "pm.test(\"created_at usa formato UTC RFC3339 por segundos\", function () { pm.expect(responseBody.created_at).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/); });",
+                  "pm.collectionVariables.set(\"transfer2\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.05 Transferencia en sentido contrario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia usando identificadores creados durante esta misma ejecución.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountB}}\",\"to_account_id\":\"{{accountA}}\",\"amount\":5000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Transferencia contiene todos los campos del contrato\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"from_account_id\", \"to_account_id\", \"amount\", \"created_at\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.amount).to.eql(5000); });",
+                  "pm.test(\"Origen y destino corresponden a las variables capturadas\", function () { pm.expect(responseBody.from_account_id).to.eql(pm.collectionVariables.get(\"accountB\")); pm.expect(responseBody.to_account_id).to.eql(pm.collectionVariables.get(\"accountA\")); });",
+                  "pm.test(\"created_at usa formato UTC RFC3339 por segundos\", function () { pm.expect(responseBody.created_at).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/); });",
+                  "pm.collectionVariables.set(\"transfer3\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.06 Transferencia consecutiva A a B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia usando identificadores creados durante esta misma ejecución.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountA}}\",\"to_account_id\":\"{{accountB}}\",\"amount\":1000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Transferencia contiene todos los campos del contrato\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"from_account_id\", \"to_account_id\", \"amount\", \"created_at\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.amount).to.eql(1000); });",
+                  "pm.test(\"Origen y destino corresponden a las variables capturadas\", function () { pm.expect(responseBody.from_account_id).to.eql(pm.collectionVariables.get(\"accountA\")); pm.expect(responseBody.to_account_id).to.eql(pm.collectionVariables.get(\"accountB\")); });",
+                  "pm.test(\"created_at usa formato UTC RFC3339 por segundos\", function () { pm.expect(responseBody.created_at).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/); });",
+                  "pm.collectionVariables.set(\"transfer4\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.07 Verificar unicidad de transferencias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Verifica que cada transferencia exitosa generó un identificador diferente."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "pm.test(\"Los identificadores de transferencias son únicos\", function () { const ids = [\"transfer1\", \"transfer2\", \"transfer3\", \"transfer4\"].map(function (name) { return pm.collectionVariables.get(name); }); pm.expect(ids.every(Boolean)).to.be.true; pm.expect(new Set(ids).size).to.eql(ids.length); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.08 Verificar saldo final de A y conservarlo para errores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"accountA\")); pm.expect(responseBody.owner).to.eql(\"Ana\"); pm.expect(responseBody.balance).to.eql(4000); });",
+                  "pm.collectionVariables.set(\"errorBalanceA\", String(responseBody.balance));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.09 Verificar saldo final de B y conservarlo para errores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountB}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"accountB\")); pm.expect(responseBody.owner).to.eql(\"Luis\"); pm.expect(responseBody.balance).to.eql(11000); });",
+                  "pm.collectionVariables.set(\"errorBalanceB\", String(responseBody.balance));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 — Errores de transferencias",
+      "description": "Errores funcionales y verificación explícita de que los saldos no cambian.",
+      "item": [
+        {
+          "name": "04.01 Capturar saldo A previo a rechazos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Guarda el saldo base para verificar invariantes después de cada rechazo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "pm.collectionVariables.set(\"errorBalanceA\", String(pm.response.json().balance));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.02 Capturar saldo B previo a rechazos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountB}}",
+            "description": "Guarda el saldo base para verificar invariantes después de cada rechazo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "pm.collectionVariables.set(\"errorBalanceB\", String(pm.response.json().balance));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.03 Fondos insuficientes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia inválida; las consultas inmediatas siguientes verifican que no hubo cambios parciales.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountA}}\",\"to_account_id\":\"{{accountB}}\",\"amount\":4001}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.03 Verificar saldo de accountA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceA\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.03 Verificar saldo de accountB",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountB}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceB\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.06 Monto cero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia inválida; las consultas inmediatas siguientes verifican que no hubo cambios parciales.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountA}}\",\"to_account_id\":\"{{accountB}}\",\"amount\":0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.06 Verificar saldo de accountA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceA\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.06 Verificar saldo de accountB",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountB}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceB\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.09 Monto negativo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia inválida; las consultas inmediatas siguientes verifican que no hubo cambios parciales.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountA}}\",\"to_account_id\":\"{{accountB}}\",\"amount\":-1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.09 Verificar saldo de accountA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceA\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.09 Verificar saldo de accountB",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountB}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceB\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.12 Misma cuenta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia inválida; las consultas inmediatas siguientes verifican que no hubo cambios parciales.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountA}}\",\"to_account_id\":\"{{accountA}}\",\"amount\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.12 Verificar saldo de accountA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceA\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.14 Origen inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia inválida; las consultas inmediatas siguientes verifican que no hubo cambios parciales.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"missing-source-{{$guid}}\",\"to_account_id\":\"{{accountB}}\",\"amount\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.14 Verificar saldo de accountB",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountB}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceB\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.16 Destino inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia inválida; las consultas inmediatas siguientes verifican que no hubo cambios parciales.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountA}}\",\"to_account_id\":\"missing-destination-{{$guid}}\",\"amount\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.16 Verificar saldo de accountA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceA\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.18 Ambas cuentas inexistentes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia inválida; las consultas inmediatas siguientes verifican que no hubo cambios parciales.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"missing-source-{{$guid}}\",\"to_account_id\":\"missing-destination-{{$guid}}\",\"amount\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.19 JSON mal formado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia inválida; las consultas inmediatas siguientes verifican que no hubo cambios parciales.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountA}}\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.19 Verificar saldo de accountA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceA\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.19 Verificar saldo de accountB",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountB}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceB\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.22 Amount con tipo incorrecto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia inválida; las consultas inmediatas siguientes verifican que no hubo cambios parciales.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{accountA}}\",\"to_account_id\":\"{{accountB}}\",\"amount\":\"1\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.22 Verificar saldo de accountA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceA\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.22 Verificar saldo de accountB",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountB}}",
+            "description": "Comprueba que una transferencia rechazada no alteró el saldo de la cuenta involucrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"El saldo permanece sin cambios\", function () { pm.expect(String(responseBody.balance)).to.eql(pm.collectionVariables.get(\"errorBalanceB\")); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 — Atomicidad y consistencia financiera",
+      "description": "Escenarios aislados de transferencia, rechazo y desbordamiento sin modificaciones parciales.",
+      "item": [
+        {
+          "name": "05.01 Crear origen atómico",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Crea una cuenta independiente y guarda el identificador dinámico para los escenarios posteriores.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Origen atomico\",\"initial_balance\":10000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"La cuenta contiene id, owner y balance\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.owner).to.eql(\"Origen atomico\"); pm.expect(responseBody.balance).to.eql(10000); });",
+                  "pm.collectionVariables.set(\"atomicFrom\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.02 Crear destino atómico",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Crea una cuenta independiente y guarda el identificador dinámico para los escenarios posteriores.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Destino atomico\",\"initial_balance\":5000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"La cuenta contiene id, owner y balance\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.owner).to.eql(\"Destino atomico\"); pm.expect(responseBody.balance).to.eql(5000); });",
+                  "pm.collectionVariables.set(\"atomicTo\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.03 Transferir 2500",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Ejecuta una transferencia usando identificadores creados durante esta misma ejecución.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{atomicFrom}}\",\"to_account_id\":\"{{atomicTo}}\",\"amount\":2500}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Transferencia contiene todos los campos del contrato\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"from_account_id\", \"to_account_id\", \"amount\", \"created_at\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.amount).to.eql(2500); });",
+                  "pm.test(\"Origen y destino corresponden a las variables capturadas\", function () { pm.expect(responseBody.from_account_id).to.eql(pm.collectionVariables.get(\"atomicFrom\")); pm.expect(responseBody.to_account_id).to.eql(pm.collectionVariables.get(\"atomicTo\")); });",
+                  "pm.test(\"created_at usa formato UTC RFC3339 por segundos\", function () { pm.expect(responseBody.created_at).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/); });",
+                  "pm.collectionVariables.set(\"atomicTransfer\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.04 Validar saldo origen tras transferencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{atomicFrom}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"atomicFrom\")); pm.expect(responseBody.owner).to.eql(\"Origen atomico\"); pm.expect(responseBody.balance).to.eql(7500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.05 Validar saldo destino tras transferencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{atomicTo}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"atomicTo\")); pm.expect(responseBody.owner).to.eql(\"Destino atomico\"); pm.expect(responseBody.balance).to.eql(7500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.06 Rechazar transferencia por fondos insuficientes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "El débito y crédito deben fallar conjuntamente si el origen no tiene fondos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{atomicFrom}}\",\"to_account_id\":\"{{atomicTo}}\",\"amount\":8000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.07 Verificar origen sin modificación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{atomicFrom}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"atomicFrom\")); pm.expect(responseBody.owner).to.eql(\"Origen atomico\"); pm.expect(responseBody.balance).to.eql(7500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.08 Verificar destino sin modificación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{atomicTo}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"atomicTo\")); pm.expect(responseBody.owner).to.eql(\"Destino atomico\"); pm.expect(responseBody.balance).to.eql(7500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.09 Crear origen para desbordamiento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Crea una cuenta independiente y guarda el identificador dinámico para los escenarios posteriores.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Origen overflow\",\"initial_balance\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"La cuenta contiene id, owner y balance\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.owner).to.eql(\"Origen overflow\"); pm.expect(responseBody.balance).to.eql(1); });",
+                  "pm.collectionVariables.set(\"overflowFrom\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.10 Crear destino con MaxInt64",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Crea una cuenta independiente y guarda el identificador dinámico para los escenarios posteriores.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Destino overflow\",\"initial_balance\":9223372036854776000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"La cuenta contiene id, owner y balance\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.owner).to.eql(\"Destino overflow\"); pm.expect(responseBody.balance).to.eql(9223372036854776000); });",
+                  "pm.collectionVariables.set(\"overflowTo\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.11 Rechazar crédito que desborda int64",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Prueba que un crédito imposible no debita parcialmente el origen.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from_account_id\":\"{{overflowFrom}}\",\"to_account_id\":\"{{overflowTo}}\",\"amount\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.12 Verificar origen intacto tras desbordamiento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{overflowFrom}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"overflowFrom\")); pm.expect(responseBody.owner).to.eql(\"Origen overflow\"); pm.expect(responseBody.balance).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.13 Verificar destino MaxInt64 de forma textual",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{overflowTo}}",
+            "description": "Evita la pérdida de precisión de JavaScript comparando la representación textual exacta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "pm.test(\"El saldo máximo se conserva exactamente\", function () { pm.expect(pm.response.text()).to.include('\"balance\":9223372036854775807'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 — Contrato HTTP",
+      "description": "Rutas, métodos, encabezados y estructura de errores JSON.",
+      "item": [
+        {
+          "name": "06.01 Ruta inexistente responde JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/route-that-does-not-exist",
+            "description": "Valida 404 JSON para una ruta no registrada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.02 GET en /accounts no permitido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Valida 405, encabezado Allow y error JSON."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 405\", function () { pm.response.to.have.status(405); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"Allow informa POST\", function () { pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"POST\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.03 GET en /transfers no permitido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transfers",
+            "description": "Valida 405 y encabezado Allow para transferencias."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 405\", function () { pm.response.to.have.status(405); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"Allow informa POST\", function () { pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"POST\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.04 POST en consulta de cuenta no permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts/{{accountA}}",
+            "description": "Valida que el recurso individual solo admite GET.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 405\", function () { pm.response.to.have.status(405); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Error JSON descriptivo\", function () { pm.expect(responseBody.error).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"Allow informa GET\", function () { pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"GET\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 — Concurrencia real",
+      "description": "Lote de 100 transferencias disparadas con pm.sendRequest sin esperar de forma secuencial.",
+      "item": [
+        {
+          "name": "07.01 Crear origen concurrente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Crea una cuenta independiente y guarda el identificador dinámico para los escenarios posteriores.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Origen concurrente\",\"initial_balance\":10000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"La cuenta contiene id, owner y balance\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.owner).to.eql(\"Origen concurrente\"); pm.expect(responseBody.balance).to.eql(10000); });",
+                  "pm.collectionVariables.set(\"concurrencyFrom\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.02 Crear destino concurrente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Crea una cuenta independiente y guarda el identificador dinámico para los escenarios posteriores.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner\":\"Destino concurrente\",\"initial_balance\":0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"La cuenta contiene id, owner y balance\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty; pm.expect(responseBody.owner).to.eql(\"Destino concurrente\"); pm.expect(responseBody.balance).to.eql(0); });",
+                  "pm.collectionVariables.set(\"concurrencyTo\", responseBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.03 Lanzar 100 transferencias concurrentes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{concurrencyFrom}}",
+            "description": "Dispara 100 solicitudes POST concurrentes de 200 centavos. Los callbacks capturan errores de conexión y resultados antes de las consultas posteriores."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const total = 100;",
+                  "let completed = 0;",
+                  "let successes = 0;",
+                  "let insufficient = 0;",
+                  "const transferIDs = [];",
+                  "const connectionErrors = [];",
+                  "pm.collectionVariables.set(\"concurrencyDone\", \"false\");",
+              "pm.collectionVariables.set(\"concurrencyPolls\", \"0\");",
+                  "for (let index = 0; index < total; index += 1) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.variables.replaceIn(\"{{baseUrl}}/transfers\"),",
+                  "    method: \"POST\",",
+                  "    timeout: 5000,",
+                  "    header: { \"Content-Type\": \"application/json\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ from_account_id: pm.collectionVariables.get(\"concurrencyFrom\"), to_account_id: pm.collectionVariables.get(\"concurrencyTo\"), amount: 200 }) }",
+                  "  }, function (error, response) {",
+                  "    if (error) { connectionErrors.push(String(error)); }",
+                  "    else if (response.code === 201) { successes += 1; const body = response.json(); transferIDs.push(body.id); }",
+                  "    else if (response.code === 422) { insufficient += 1; }",
+                  "    else { connectionErrors.push(\"unexpected status \" + response.code); }",
+                  "    completed += 1;",
+                  "    if (completed === total) {",
+                  "      pm.collectionVariables.set(\"concurrencySuccesses\", String(successes));",
+                  "      pm.collectionVariables.set(\"concurrencyInsufficient\", String(insufficient));",
+                  "      pm.collectionVariables.set(\"concurrencyIDs\", JSON.stringify(transferIDs));",
+                  "      pm.collectionVariables.set(\"concurrencyErrors\", JSON.stringify(connectionErrors));",
+                  "      pm.collectionVariables.set(\"concurrencyDone\", \"true\");",
+                  "    }",
+                  "  });",
+                  "}",
+                  "pm.test(\"Se iniciaron 100 solicitudes asincrónicas\", function () { pm.expect(total).to.eql(100); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.04 Verificar resultados del lote concurrente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{concurrencyFrom}}",
+            "description": "Confirma los 50 éxitos, 50 rechazos, ausencia de errores inesperados e identificadores únicos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const concurrencyDone = pm.collectionVariables.get(\"concurrencyDone\");",
+                  "const polls = Number(pm.collectionVariables.get(\"concurrencyPolls\") || \"0\");",
+                  "if (concurrencyDone !== \"true\" && polls < 100) {",
+                  "  pm.collectionVariables.set(\"concurrencyPolls\", String(polls + 1));",
+                  "  postman.setNextRequest(\"07.04 Verificar resultados del lote concurrente\");",
+                  "  pm.test(\"Los callbacks concurrentes siguen en progreso\", function () { pm.expect(true).to.be.true; });",
+                  "} else {",
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "pm.test(\"Los callbacks concurrentes finalizaron\", function () { pm.expect(pm.collectionVariables.get(\"concurrencyDone\")).to.eql(\"true\"); });",
+                  "pm.test(\"Existen 50 transferencias exitosas\", function () { pm.expect(pm.collectionVariables.get(\"concurrencySuccesses\")).to.eql(\"50\"); });",
+                  "pm.test(\"Existen 50 rechazos por fondos\", function () { pm.expect(pm.collectionVariables.get(\"concurrencyInsufficient\")).to.eql(\"50\"); });",
+                  "pm.test(\"No hubo errores de conexión ni estados inesperados\", function () { pm.expect(JSON.parse(pm.collectionVariables.get(\"concurrencyErrors\") || \"[]\")).to.be.empty; });",
+                  "pm.test(\"Los identificadores exitosos son únicos\", function () { const ids = JSON.parse(pm.collectionVariables.get(\"concurrencyIDs\") || \"[]\"); pm.expect(ids.length).to.eql(50); pm.expect(new Set(ids).size).to.eql(50); });",
+                  "pm.test(\"El origen queda sin saldo negativo\", function () { pm.expect(pm.response.json().balance).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.05 Verificar destino y conservación del dinero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{concurrencyTo}}",
+            "description": "Consulta una cuenta creada por la colección y valida el contrato de respuesta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"Cuenta conserva identificador, propietario y saldo\", function () { pm.expect(responseBody).to.have.all.keys(\"id\", \"owner\", \"balance\"); pm.expect(responseBody.id).to.eql(pm.collectionVariables.get(\"concurrencyTo\")); pm.expect(responseBody.owner).to.eql(\"Destino concurrente\"); pm.expect(responseBody.balance).to.eql(10000); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
